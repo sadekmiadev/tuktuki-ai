@@ -1,0 +1,18 @@
+{
+  "author": "MD. Sadek Mia",
+  "description": "Tuktuki AI \u2014 professional multi-model AI assistant with image generation by MD. Sadek Mia.",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT",
+  "name": "tuktuki-ai",
+  "private": true,
+  "scripts": {
+    "check": "node --check backend/server.js && node --check backend/knowledge.js && node --check frontend/script.js",
+    "dev": "node --watch backend/server.js",
+    "start": "node backend/server.js",
+    "sync-docs": "node scripts/sync-frontend-to-docs.js",
+    "test": "node --test backend/test/*.test.js"
+  },
+  "version": "2.0.0"
+}

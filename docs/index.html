@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+<title>Tuktuki AI — Friendly AI Assistant by MD. Sadek Mia</title>
+<meta name="description" content="Tuktuki AI is a friendly AI assistant created by MD. Sadek Mia. Ask anything in English, Bangla or Banglish — code, ideas, writing, or just a chat." />
+<meta name="theme-color" content="#0e0f14" />
+<meta name="color-scheme" content="dark light" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Tuktuki AI" />
+<meta property="og:description" content="Friendly AI assistant by MD. Sadek Mia. Ask anything in English, Bangla or Banglish." />
+<meta property="og:url" content="https://sadekmiadev.github.io/tuktuki-ai/" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2300c2a8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%2313141c'/%3E%3Cpath d='M50 14 L59 41 L86 50 L59 59 L50 86 L41 59 L14 50 L41 41 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+<script>
+  /* Apply the saved (or system) theme before first paint — no flash. */
+  (function () {
+    try {
+      var saved = localStorage.getItem("tuktuki_ai_theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch (e) { /* private mode etc. — keep the default */ }
+  })();
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#promptInput">Skip to message box</a>
+
+<div class="app">
+  <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" aria-label="Chat history">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" fill="url(#brandGrad)"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7c5cff"/><stop offset="1" stop-color="#00c2a8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="brand-name">Tuktuki <span class="brand-ai">AI</span></span>
+      </div>
+      <button type="button" class="icon-btn close-sidebar-btn" id="closeSidebarBtn" aria-label="Close sidebar">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <button type="button" class="new-chat-btn" id="newChatBtn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Chat
+      <kbd class="new-chat-kbd">Ctrl K</kbd>
+    </button>
+
+    <div class="search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input type="search" id="searchInput" placeholder="Search chats" aria-label="Search chats" autocomplete="off" />
+    </div>
+
+    <div class="sidebar-section-label">Recent Chats</div>
+    <nav class="history-list" id="historyList" aria-label="Recent chats"></nav>
+
+    <div class="sidebar-footer">
+      <button type="button" class="user-chip" id="profileChip" title="Edit profile" aria-label="Edit profile">
+        <div class="avatar user-avatar-small" id="profileAvatar" aria-hidden="true">S</div>
+        <div class="user-chip-info">
+          <div class="user-chip-name" id="profileName">MD. Sadek Mia</div>
+          <div class="user-chip-sub" id="profileSub">Creator of Tuktuki AI</div>
+        </div>
+      </button>
+      <button type="button" class="icon-btn" id="clearAllBtn" title="Clear all chats" aria-label="Clear all chats">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-heading">
+        <div class="topbar-title" id="topbarTitle">New Chat</div>
+        <div class="status-pill" id="statusPill" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">Checking…</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="exportBtn" title="Export chat as Markdown" aria-label="Export chat as Markdown">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle light or dark theme" aria-pressed="false">
+          <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/></svg>
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="chat-wrapper" id="chatWrapper">
+      <div class="chat-container">
+        <section class="empty-state" id="emptyState">
+          <div class="empty-logo" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" fill="url(#emptyGrad)"/>
+              <defs>
+                <linearGradient id="emptyGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#7c5cff"/><stop offset="1" stop-color="#00c2a8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1>Hi, I'm Tuktuki AI</h1>
+          <p>Ask me anything in English, Bangla or Banglish — code, ideas, writing, or just a chat.</p>
+
+          <div class="suggestions" id="suggestions">
+            <button type="button" class="suggestion-card" data-prompt="Explain quantum computing in simple terms">
+              <span class="sug-title">Explain a concept</span>
+              <span class="sug-sub">quantum computing in simple terms</span>
+            </button>
+            <button type="button" class="suggestion-card" data-prompt="Write a JavaScript function to debounce user input">
+              <span class="sug-title">Write some code</span>
+              <span class="sug-sub">a debounce function in JavaScript</span>
+            </button>
+            <button type="button" class="suggestion-card" data-prompt="Tuktuki AI ki ar ke banaiyeche? Sadek Mia shomporke bolo">
+              <span class="sug-title">Banglay jano</span>
+              <span class="sug-sub">Tuktuki AI ar Sadek Mia shomporke</span>
+            </button>
+            <button type="button" class="suggestion-card" data-prompt="Give me 5 creative startup ideas for Bangladesh in 2026">
+              <span class="sug-title">Brainstorm ideas</span>
+              <span class="sug-sub">5 startup ideas for Bangladesh</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="messages" id="messages"></div>
+      </div>
+    </div>
+
+    <button type="button" class="scroll-bottom-btn" id="scrollBottomBtn" aria-label="Scroll to latest message" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+
+    <div class="composer-area">
+      <div class="attach-preview" id="attachPreview" hidden>
+        <img id="attachThumb" alt="Attached image" />
+        <span>Image attached</span>
+        <button type="button" id="attachRemove" aria-label="Remove image">✕</button>
+      </div>
+      <div class="composer">
+        <label class="sr-only" for="promptInput">Message Tuktuki AI</label>
+        <textarea
+          id="promptInput"
+          class="composer-input"
+          placeholder="Message…"
+          rows="1"
+          maxlength="8000"
+          autocomplete="off"
+        ></textarea>
+        <span class="char-count" id="charCount" hidden></span>
+        <button type="button" class="icon-btn" id="attachBtn" title="Attach image" aria-label="Attach image">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <input type="file" id="attachInput" accept="image/jpeg,image/png,image/webp" hidden />
+        <div class="model-picker-wrap">
+          <button type="button" class="model-btn" id="modelBtn" aria-haspopup="true" aria-expanded="false">
+            <span id="modelBtnLabel">Auto · Fast</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="model-panel" id="modelPanel" hidden>
+            <div class="model-list" id="modelList" role="listbox" aria-label="Models"></div>
+            <div class="effort-row">
+              <span class="effort-label">Effort</span>
+              <div class="effort-seg" id="effortSeg">
+                <button type="button" data-effort="fast">Fast</button>
+                <button type="button" data-effort="medium">Medium</button>
+                <button type="button" data-effort="complex">Complex</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn mic-btn" id="micBtn" title="Voice input (Bangla)" aria-label="Voice input in Bangla" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button type="button" class="stop-btn" id="stopBtn" aria-label="Stop generating" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button type="button" class="send-btn" id="sendBtn" aria-label="Send message" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </div>
+      <div class="composer-hint">
+        Enter to send · Shift + Enter for new line · Tuktuki AI can make mistakes, please verify important info.
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-head">
+      <h2 id="profileModalTitle">Edit profile</h2>
+      <button type="button" class="icon-btn" id="profileCloseBtn" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="profile-photo-row">
+      <img id="profilePhotoPreview" class="profile-photo-preview" alt="Profile photo preview" hidden />
+      <div class="profile-photo-btns">
+        <label class="btn-secondary" for="profilePhotoInput">Upload photo</label>
+        <input type="file" id="profilePhotoInput" accept="image/*" hidden />
+        <button type="button" class="btn-secondary" id="profileRemovePhotoBtn">Remove</button>
+      </div>
+    </div>
+    <label class="field-label" for="profileNameInput">Name</label>
+    <input type="text" id="profileNameInput" class="field-input" maxlength="60" autocomplete="name" />
+    <label class="field-label" for="profileSubInput">Subtitle</label>
+    <input type="text" id="profileSubInput" class="field-input" maxlength="60" />
+    <button type="button" class="btn-primary" id="profileSaveBtn">Save profile</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:20px;text-align:center">Tuktuki AI needs JavaScript enabled to run.</p></noscript>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

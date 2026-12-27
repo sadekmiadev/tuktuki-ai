@@ -1,0 +1,29 @@
+{
+  "author": "MD. Sadek Mia",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "description": "Backend server for Tuktuki AI chatbot, powered by Express.js and Google Gemini API.",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "tuktuki-ai",
+    "chatbot",
+    "gemini",
+    "express",
+    "ai"
+  ],
+  "license": "MIT",
+  "main": "server.js",
+  "name": "tuktuki-ai-backend",
+  "scripts": {
+    "check": "node --check server.js && node --check knowledge.js",
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "version": "1.1.0"
+}
