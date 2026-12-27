@@ -832,7 +832,10 @@ async function generateWithOvh(prompt) {
   );
   const data = await response.json().catch(() => null);
   const b64 = data && data.data && data.data[0] && data.data[0].b64_json;
-  if (!response.ok || !b64) throw new Error("ovh-failed");
+  if (!response.ok || !b64) {
+    console.error("OVH image error:", response.status, JSON.stringify(data).slice(0, 300));
+    throw new Error("ovh-failed");
+  }
   return {
     image: `data:image/png;base64,${b64}`,
     text: "",
@@ -856,7 +859,11 @@ async function generateWithCloudflare(prompt) {
   );
   const data = await response.json().catch(() => null);
   const b64 = data && data.result && data.result.image;
-  if (!response.ok || !b64) throw new Error("cloudflare-failed");
+  if (!response.ok || !b64) {
+    console.error("Cloudflare image error:", response.status,
+      JSON.stringify(data && data.errors ? data.errors : data).slice(0, 300));
+    throw new Error("cloudflare-failed");
+  }
   return {
     image: `data:image/jpeg;base64,${b64}`,
     text: "",
@@ -891,13 +898,18 @@ app.post("/image", rateLimit, async (req, res) => {
     async () => generateWithOvh(await getEnhanced())
   ];
 
-  for (const attempt of attempts) {
-    try {
-      const result = await attempt();
-      return res.json(result);
-    } catch (error) {
-      console.warn("Image provider failed, trying next:", error.message);
+  // Two rounds: free providers sometimes fail once (busy / rate limit),
+  // so retry the whole chain after a short wait before giving up.
+  for (let round = 0; round < 2; round++) {
+    for (const attempt of attempts) {
+      try {
+        const result = await attempt();
+        return res.json(result);
+      } catch (error) {
+        console.warn("Image provider failed, trying next:", error.message);
+      }
     }
+    if (round === 0) await new Promise((r) => setTimeout(r, 3000));
   }
   return res.status(502).json({
     error: inputImage
