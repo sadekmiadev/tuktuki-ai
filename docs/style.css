@@ -921,3 +921,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
     z-index: 80;
   }
 }
+
+/* Claude-style composer: text on top row, buttons on bottom row */
+.composer { flex-wrap: wrap; padding: 12px 12px 8px 18px; }
+.composer-input { flex: 1 1 100%; min-height: 26px; padding: 2px 4px 6px; }
+.composer .icon-btn, .composer .model-wrap, .composer .send-btn { margin-bottom: 2px; }
+.composer .model-wrap { margin-left: auto; }
