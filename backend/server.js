@@ -25,7 +25,7 @@ const GEMINI_MODEL = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim(
 const GEMINI_THINKING_LEVEL = (process.env.GEMINI_THINKING_LEVEL || "").trim().toLowerCase();
 function thinkingLevelForModel(model = GEMINI_MODEL, effort) {
   // Gemma models reject thinkingConfig entirely.
-  if (model.includes("gemma")) return null;
+  if (model.includes("gemma") || model.includes("hydrogen")) return null;
   // User effort picker wins: fast = minimal thinking, medium = low,
   // complex = high. Models that reject "minimal" get "low" instead.
   if (effort) {
