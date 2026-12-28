@@ -931,6 +931,8 @@ async function sendMessage(text) {
   clearPendingImage();
   autoResizeTextarea();
   scrollToBottom();
+  // Keep keyboard open after sending.
+  promptInput.focus({ preventScroll: true });
 
   if (isImageIntent(messageText, Boolean(imageToSend))) {
     await requestGeneratedImage(chat, messageText, imageToSend);
@@ -1301,7 +1303,7 @@ function setupViewportHeight() {
   apply();
   window.addEventListener("resize", apply);
   window.addEventListener("orientationchange", apply);
-  if (vv) vv.addEventListener("resize", apply);
+  if (vv) vv.addEventListener("resize", () => { apply(); scrollToBottom(); });
 }
 
 /* ---------------- Input handling ---------------- */
@@ -1345,12 +1347,19 @@ function bindEvents() {
   closeSidebarBtn.addEventListener("click", closeSidebarMobile);
   sidebarOverlay.addEventListener("click", closeSidebarMobile);
 
+  sendBtn.addEventListener("mousedown", (e) => e.preventDefault());
+  sendBtn.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
   sendBtn.addEventListener("click", () => sendMessage(promptInput.value));
   stopBtn.addEventListener("click", () => stopGenerating());
 
   promptInput.addEventListener("input", () => {
     autoResizeTextarea();
     updateSendButtonState();
+    promptInput.scrollTop = promptInput.scrollHeight;
+    scrollToBottom();
+  });
+  promptInput.addEventListener("focus", () => {
+    setTimeout(scrollToBottom, 250);
   });
 
   promptInput.addEventListener("keydown", (e) => {
