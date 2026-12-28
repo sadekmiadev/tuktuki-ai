@@ -926,7 +926,8 @@ function stopGenerating(options = {}) {
 let pendingImage = null; // { mimeType, data, preview }
 
 async function sendMessage(text) {
-  promptInput.focus({ preventScroll: true });
+  const isMobileView = window.matchMedia("(max-width: 860px)").matches;
+  if (!isMobileView) promptInput.focus({ preventScroll: true });
   const trimmed = (text || "").trim();
   if ((!trimmed && !pendingImage) || isGenerating) return;
   const messageText = trimmed || "Ei image ta dekhe bolo ki ache.";
@@ -950,15 +951,16 @@ async function sendMessage(text) {
   clearPendingImage();
   autoResizeTextarea();
   scrollToBottom();
-  // Keep keyboard open after sending.
-  promptInput.focus({ preventScroll: true });
+  // Mobile: keyboard closes after sending, chat goes full screen.
+  if (isMobileView) promptInput.blur();
+  else promptInput.focus({ preventScroll: true });
 
   if (isImageIntent(messageText, Boolean(imageToSend))) {
     await requestGeneratedImage(chat, messageText, imageToSend);
   } else {
     await requestAssistantReply(chat, imageToSend);
   }
-  promptInput.focus({ preventScroll: true });
+  if (!isMobileView) promptInput.focus({ preventScroll: true });
 }
 
 async function requestGeneratedImage(chat, prompt, inputImage) {
@@ -1396,7 +1398,7 @@ function bindEvents() {
   closeSidebarBtn.addEventListener("click", closeSidebarMobile);
   sidebarOverlay.addEventListener("click", closeSidebarMobile);
 
-  sendBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+  sendBtn.addEventListener("pointerdown", (e) => { if (!window.matchMedia("(max-width: 860px)").matches) e.preventDefault(); });
   sendBtn.addEventListener("click", () => sendMessage(promptInput.value));
   stopBtn.addEventListener("click", () => stopGenerating());
 
