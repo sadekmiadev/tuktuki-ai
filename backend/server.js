@@ -64,6 +64,16 @@ const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || "").trim();
 const OPENROUTER_MODEL = (
   process.env.OPENROUTER_MODEL || "nvidia/nemotron-3.5-super-vl:free"
 ).trim();
+// Optional fast fallback via Groq (OpenAI-compatible API). Each free
+// chat model has its own daily limit, so the chain tries them in turn
+// before OpenRouter. Leave GROQ_API_KEY empty to disable.
+const GROQ_API_KEY = (process.env.GROQ_API_KEY || "").trim();
+const GROQ_MODELS = (process.env.GROQ_MODELS ||
+  "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b")
+  .split(",").map((m) => m.trim()).filter(Boolean);
+const groqSteps = () => GROQ_MODELS.map((model) => ({
+  provider: "groq", model, label: "groq"
+}));
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || "*")
   .split(",")
   .map((origin) => origin.trim().replace(/\/$/, ""))
@@ -384,6 +394,12 @@ async function callGeminiAPI(contents, options = {}) {
 
 
 async function callOpenRouterAPI(contents, options = {}) {
+  const isGroq = options.provider === "groq";
+  const providerName = isGroq ? "Groq" : "OpenRouter";
+  const endpoint = isGroq
+    ? "https://api.groq.com/openai/v1/chat/completions"
+    : "https://openrouter.ai/api/v1/chat/completions";
+  const apiKey = isGroq ? GROQ_API_KEY : OPENROUTER_API_KEY;
   const openRouterModel = options.model || OPENROUTER_MODEL;
   const fetchImpl = options.fetchImpl || fetch;
   const messages = [
@@ -408,12 +424,12 @@ async function callOpenRouterAPI(contents, options = {}) {
 
   let response;
   try {
-    response = await fetchImpl("https://openrouter.ai/api/v1/chat/completions", {
+    response = await fetchImpl(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-        "X-Title": "Tuktuki AI"
+        Authorization: `Bearer ${apiKey}`,
+        ...(isGroq ? {} : { "X-Title": "Tuktuki AI" })
       },
       signal: controller.signal,
       body: JSON.stringify({ model: openRouterModel, messages, temperature: 0.7 })
@@ -431,7 +447,7 @@ async function callOpenRouterAPI(contents, options = {}) {
 
   if (!response.ok) {
     console.error(
-      "OpenRouter API error:",
+      `${providerName} API error:`,
       response.status,
       data && data.error ? data.error.message : "(no error body)"
     );
@@ -442,10 +458,13 @@ async function callOpenRouterAPI(contents, options = {}) {
     );
   }
 
-  const text =
+  const rawText =
     data && data.choices && data.choices[0] && data.choices[0].message
       ? data.choices[0].message.content
       : "";
+  const text = Array.isArray(rawText)
+    ? rawText.map((part) => part.text || "").join("")
+    : rawText;
 
   if (!text || !text.trim()) {
     throw new UpstreamError(422, "I couldn't generate a response for that. Please try rephrasing.");
@@ -459,31 +478,38 @@ function buildModelChain(mode, customModel) {
   if (customModel) {
     return customModel.provider === "openrouter"
       ? [{ provider: "openrouter", model: customModel.modelId, label: "openrouter" },
-         { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" }]
+         { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
+         ...groqSteps()]
       : [{ provider: "gemini", model: customModel.modelId, label: "gemini-custom" },
          { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
+         ...groqSteps(),
          { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" }];
   }
   if (mode === "nvidia") {
     return [{ provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" },
-            { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" }];
+            { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
+            ...groqSteps()];
   }
   if (mode === "helium") {
     // Helium only runs when the user selects it manually.
     return [{ provider: "gemini", model: HELIUM_MODEL, label: "gemini-helium" },
             { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
+            ...groqSteps(),
             { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" }];
   }
   if (mode === "smart") {
     // Auto hard questions: every top model in turn until one answers.
     return [{ provider: "gemini", model: HELIUM_MODEL, label: "gemini-helium" },
+            ...groqSteps(),
             { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" },
             { provider: "openrouter", model: "z-ai/glm-5.3:free", label: "openrouter" },
             { provider: "openrouter", model: "recursive/flint-v1.1:free", label: "openrouter" },
             { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" }];
   }
-  // Auto everyday chat: fast first, then the free OpenRouter models.
+  // Auto everyday chat: Gemini first, then fast Groq models (each with
+  // its own free daily limit), then the free OpenRouter models.
   return [{ provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
+          ...groqSteps(),
           { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" },
           { provider: "openrouter", model: "google/gemma-4-31b-it:free", label: "openrouter" },
           { provider: "openrouter", model: "particle-ai/particle-1:free", label: "openrouter" }];
@@ -494,9 +520,13 @@ async function getAIReply(contents, mode = "fast", effort = "fast", customModel 
   let lastError;
   for (const step of chain) {
     if (step.provider === "openrouter" && !OPENROUTER_API_KEY) continue;
+    if (step.provider === "groq" && !GROQ_API_KEY) continue;
+    // gpt-oss models are text-only; Qwen on Groq accepts images.
+    if (step.provider === "groq" && !step.model.includes("qwen") &&
+        contents.some((item) => item.parts.some((part) => part.inlineData))) continue;
     try {
-      if (step.provider === "openrouter") {
-        return { reply: await callOpenRouterAPI(contents, { model: step.model }), provider: step.label };
+      if (step.provider === "openrouter" || step.provider === "groq") {
+        return { reply: await callOpenRouterAPI(contents, { model: step.model, provider: step.provider }), provider: step.label };
       }
       return {
         reply: await callGeminiAPI(contents, { model: step.model, effort }),
@@ -595,7 +625,8 @@ async function streamGemini(contents, onDelta, model = GEMINI_MODEL, effort) {
   return full;
 }
 
-async function streamOpenRouter(contents, onDelta, model = OPENROUTER_MODEL) {
+async function streamOpenRouter(contents, onDelta, model = OPENROUTER_MODEL, provider = "openrouter") {
+  const isGroq = provider === "groq";
   const messages = [
     { role: "system", content: buildSystemPrompt() },
     ...contents.map((item) => {
@@ -616,12 +647,14 @@ async function streamOpenRouter(contents, onDelta, model = OPENROUTER_MODEL) {
   const timer = setTimeout(() => controller.abort(), LIMITS.geminiTimeoutMs);
   let response;
   try {
-    response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    response = await fetch(isGroq
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : "https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
-        "X-Title": "Tuktuki AI"
+        "Authorization": `Bearer ${isGroq ? GROQ_API_KEY : OPENROUTER_API_KEY}`,
+        ...(isGroq ? {} : { "X-Title": "Tuktuki AI" })
       },
       signal: controller.signal,
       body: JSON.stringify({ model, messages, temperature: 0.7, stream: true })
@@ -632,7 +665,7 @@ async function streamOpenRouter(contents, onDelta, model = OPENROUTER_MODEL) {
   }
   if (!response.ok || !response.body) {
     clearTimeout(timer);
-    console.error("OpenRouter stream error:", response.status);
+    console.error(`${isGroq ? "Groq" : "OpenRouter"} stream error:`, response.status);
     throw new UpstreamError(502,
       "The AI service could not answer right now. Please try again.", response.status);
   }
@@ -669,9 +702,12 @@ async function streamAIReply(contents, send, mode = "fast", effort = "fast", cus
   let lastError;
   for (const step of chain) {
     if (step.provider === "openrouter" && !OPENROUTER_API_KEY) continue;
+    if (step.provider === "groq" && !GROQ_API_KEY) continue;
+    if (step.provider === "groq" && !step.model.includes("qwen") &&
+        contents.some((item) => item.parts.some((part) => part.inlineData))) continue;
     try {
-      if (step.provider === "openrouter") {
-        const reply = await streamOpenRouter(contents, onDelta(step.label), step.model);
+      if (step.provider === "openrouter" || step.provider === "groq") {
+        const reply = await streamOpenRouter(contents, onDelta(step.label), step.model, step.provider);
         return { reply, provider: step.label };
       }
       const reply = await streamGemini(contents, onDelta(step.label), step.model, effort);
