@@ -62,17 +62,6 @@ const people = [
     ],
     languages: "Bangla (high), English (reading/writing high, speaking medium)",
   },
-  {
-    name: "Suraiya Akter",
-    role: "Student",
-    education: [
-      "B.Sc. in Textile Engineering, Sonargaon University (1st year, ongoing)",
-      "HSC (Science), Sherpur Govt. College, 2025",
-      "SSC (Science), Bazitkhila Amir Ali Sarkar High School, 2023",
-    ],
-    skills: ["Microsoft Office, typing, data management (6-month computer course)"],
-    languages: "Bengali (excellent), English (very good)",
-  },
 ];
 
 const projects = [
@@ -92,7 +81,6 @@ const projects = [
 
 // EDIT: Sadek Mia's circle (names only)
 const relationships = {
-  girlfriend: "Suraiya Akter",
   schoolFriends: ["Kawsar", "Nahid", "Riad Farhan", "Antor", "Raikhan Emon"],
   universityFriends: ["Roton", "Tasaf", "Shajib", "Oppe"],
   colleagues: ["Arif", "Shahidul", "Mortuja"],
@@ -109,8 +97,6 @@ const faqs = [
   { q: "Where are you located?", a: "Mohammadpur, Dhaka, Bangladesh." },
   { q: "Are you ChatGPT or Gemini?", a: "Na, ami Tuktuki AI, MD. Sadek Mia-r banano AI assistant." },
   { q: "Can I hire Sadek for a website?", a: "Ji, Sadek custom website development kore. Email korun: sadekmiadev@gmail.com." },
-  { q: "Sadek Mia er girlfriend ke?", a: "Sadek Mia-r girlfriend Suraiya Akter." },
-  { q: "Suraiya ke?", a: "Suraiya Akter Sonargaon University-te Textile Engineering-e porchen, ar Sadek Mia-r girlfriend." },
   { q: "Sadek Mia er school friend ke ke?", a: "Sadek Mia-r school friend: Kawsar, Nahid, Riad Farhan, Antor ar Raikhan Emon." },
   { q: "Sadek Mia er university friend ke ke?", a: "Sadek Mia-r university friend: Roton, Tasaf, Shajib ar Oppe." },
   { q: "Sadek Mia er colleague ke ke?", a: "Sadek Mia-r colleague: Arif, Shahidul ar Mortuja." },
@@ -161,9 +147,9 @@ ${JSON.stringify(stripEmpty(people), null, 2)}
 PROJECTS
 ${JSON.stringify(stripEmpty(projects), null, 2)}
 
-SADEK MIA'S GIRLFRIEND, FRIENDS AND COLLEAGUES (names only)
+SADEK MIA'S FRIENDS AND COLLEAGUES (names only)
 ${JSON.stringify(stripEmpty(relationships), null, 2)}
-- If asked who Sadek Mia's girlfriend, school friends, university friends, colleagues or friends are, list the matching names. For "friends" in general, list school and university friends.
+- If asked who Sadek Mia's school friends, university friends, colleagues or friends are, list the matching names. Do not mention or guess anything about his personal relationships; if asked, politely say that is private. For "friends" in general, list school and university friends.
 - You only know these names. If asked more about them, say you only know their names.
 
 FREQUENTLY ASKED QUESTIONS (use these answers when the question matches)
