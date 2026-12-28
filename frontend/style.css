@@ -927,3 +927,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .composer-input { flex: 1 1 100%; min-height: 26px; padding: 2px 4px 6px; }
 .composer .icon-btn, .composer .model-wrap, .composer .send-btn { margin-bottom: 2px; }
 .composer .model-wrap { margin-left: auto; }
+
+/* Clean compact empty state */
+.empty-state { padding: 24px 16px; }
+@media (max-width: 640px) {
+  .empty-state { padding: 16px 12px; }
+  .empty-logo { width: 52px; height: 52px; border-radius: 16px; margin-bottom: 12px; }
+  .empty-state h1 { font-size: 24px; }
+  .empty-state p { font-size: 14px; }
+}

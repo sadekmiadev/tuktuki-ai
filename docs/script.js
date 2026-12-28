@@ -888,7 +888,7 @@ async function checkBackendHealth(attempt = 1) {
 function setGenerating(value) {
   isGenerating = value;
   stopBtn.hidden = !value;
-  suggestions.querySelectorAll(".suggestion-card").forEach((card) => {
+  suggestions?.querySelectorAll(".suggestion-card").forEach((card) => {
     card.disabled = value;
   });
   updateSendButtonState();
@@ -1337,7 +1337,7 @@ function bindEvents() {
     }
   });
 
-  suggestions.addEventListener("click", (e) => {
+  suggestions?.addEventListener("click", (e) => {
     const card = e.target.closest(".suggestion-card");
     if (!card || isGenerating) return;
     sendMessage(card.getAttribute("data-prompt"));
