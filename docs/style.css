@@ -1006,3 +1006,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 }
 .confirm-cancel { background: var(--bg-hover); color: var(--text-0); }
 .confirm-delete { background: #e5484d; color: #fff; }
+
+/* Clean attach preview */
+.attach-preview { align-items: center; }
+.attach-preview img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; }
+#attachLabel { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

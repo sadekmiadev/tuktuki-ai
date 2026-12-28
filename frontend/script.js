@@ -1062,7 +1062,7 @@ function setupImageTools() {
       const pdfReader = new FileReader();
       pdfReader.onload = () => {
         pendingImage = { mimeType: "application/pdf", data: String(pdfReader.result).split(",")[1], preview: "" };
-        $("attachThumb").removeAttribute("src");
+        $("attachThumb").style.display = "none";
         $("attachLabel").textContent = "PDF attached · " + file.name;
         $("attachPreview").hidden = false;
         showToast("PDF added: " + file.name);
@@ -1087,6 +1087,7 @@ function setupImageTools() {
           data: preview.split(",")[1],
           preview
         };
+        $("attachThumb").style.display = "";
         $("attachThumb").src = preview;
         $("attachLabel").textContent = "Image attached";
         $("attachPreview").hidden = false;
