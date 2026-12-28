@@ -510,8 +510,8 @@ function deleteChat(id) {
   showToast("Chat deleted");
 }
 
-function clearAllChats() {
-  if (!confirm("Delete all chat history? This cannot be undone.")) return;
+async function clearAllChats() {
+  if (!(await confirmDialog("Delete all chats?", "All chat history will be permanently deleted. This cannot be undone."))) return;
   stopGenerating({ silent: true });
   state.chats = {};
   state.activeChatId = null;
@@ -602,7 +602,7 @@ function renderHistory() {
     del.title = "Delete chat";
     del.setAttribute("aria-label", `Delete chat: ${chat.title}`);
     del.addEventListener("click", () => {
-      if (confirm(`Delete chat "${chat.title}"?`)) deleteChat(chat.id);
+      confirmDialog("Delete this chat?", `"${chat.title}" will be permanently deleted.`).then((ok) => { if (ok) deleteChat(chat.id); });
     });
 
     actions.append(pin, rename, del);
@@ -887,6 +887,28 @@ async function checkBackendHealth(attempt = 1) {
   }
 }
 
+
+function confirmDialog(title, message) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "confirm-overlay";
+    overlay.innerHTML = `
+      <div class="confirm-card" role="alertdialog" aria-modal="true">
+        <h2>${title}</h2>
+        <p>${message}</p>
+        <div class="confirm-actions">
+          <button type="button" class="confirm-cancel">Cancel</button>
+          <button type="button" class="confirm-delete">Delete</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const done = (v) => { overlay.remove(); resolve(v); };
+    overlay.querySelector(".confirm-cancel").addEventListener("click", () => done(false));
+    overlay.querySelector(".confirm-delete").addEventListener("click", () => done(true));
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) done(false); });
+  });
+}
+
 /* ---------------- Sending ---------------- */
 
 function setGenerating(value) {
@@ -908,6 +930,7 @@ function stopGenerating(options = {}) {
 let pendingImage = null; // { mimeType, data, preview }
 
 async function sendMessage(text) {
+  promptInput.focus({ preventScroll: true });
   const trimmed = (text || "").trim();
   if ((!trimmed && !pendingImage) || isGenerating) return;
   const messageText = trimmed || "Ei image ta dekhe bolo ki ache.";
@@ -939,6 +962,7 @@ async function sendMessage(text) {
   } else {
     await requestAssistantReply(chat, imageToSend);
   }
+  promptInput.focus({ preventScroll: true });
 }
 
 async function requestGeneratedImage(chat, prompt, inputImage) {
@@ -1347,8 +1371,7 @@ function bindEvents() {
   closeSidebarBtn.addEventListener("click", closeSidebarMobile);
   sidebarOverlay.addEventListener("click", closeSidebarMobile);
 
-  sendBtn.addEventListener("mousedown", (e) => e.preventDefault());
-  sendBtn.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+  sendBtn.addEventListener("pointerdown", (e) => e.preventDefault());
   sendBtn.addEventListener("click", () => sendMessage(promptInput.value));
   stopBtn.addEventListener("click", () => stopGenerating());
 

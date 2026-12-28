@@ -982,3 +982,27 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 @media (max-width: 640px) {
   .model-panel { bottom: calc(118px + env(safe-area-inset-bottom)); }
 }
+
+/* Professional delete confirmation */
+.confirm-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.confirm-card {
+  background: var(--bg-1); color: var(--text-0);
+  width: min(380px, 100%);
+  border-radius: 18px; padding: 22px;
+  box-shadow: var(--shadow-lg);
+}
+.confirm-card h2 { font-size: 18px; margin: 0 0 8px; }
+.confirm-card p { font-size: 14px; color: var(--text-2); margin: 0 0 20px; line-height: 1.5; }
+.confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.confirm-actions button {
+  border: none; cursor: pointer; font-family: inherit;
+  font-size: 14px; font-weight: 600;
+  padding: 10px 18px; border-radius: 999px;
+}
+.confirm-cancel { background: var(--bg-hover); color: var(--text-0); }
+.confirm-delete { background: #e5484d; color: #fff; }
