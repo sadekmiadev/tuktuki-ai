@@ -67,7 +67,10 @@ const BUILTIN_MODELS = [
   { id: "glm", name: "GLM 5.3", desc: "Free via OpenRouter · smart chat & coding", custom: true, provider: "openrouter", modelId: "z-ai/glm-5.3:free" },
   { id: "particle", name: "Particle-1", desc: "Free via OpenRouter · reads images", custom: true, provider: "openrouter", modelId: "particle-ai/particle-1:free" },
   { id: "gemma", name: "Gemma 4 31B", desc: "Free via OpenRouter · good Bangla", custom: true, provider: "openrouter", modelId: "google/gemma-4-31b-it:free" },
-  { id: "flint", name: "Flint 1.1", desc: "Free via OpenRouter · strong coding", custom: true, provider: "openrouter", modelId: "recursive/flint-v1.1:free" }
+  { id: "flint", name: "Flint 1.1", desc: "Free via OpenRouter · strong coding", custom: true, provider: "openrouter", modelId: "recursive/flint-v1.1:free" },
+  { id: "groq-120b", name: "GPT-OSS 120B", desc: "Very fast via Groq · 100/day free", custom: true, provider: "groq", modelId: "openai/gpt-oss-120b" },
+  { id: "groq-qwen", name: "Qwen3.8 27B", desc: "Fast via Groq · 100/day free", custom: true, provider: "groq", modelId: "qwen/qwen3.8-27b" },
+  { id: "groq-20b", name: "GPT-OSS 20B", desc: "Fastest via Groq · 100/day free", custom: true, provider: "groq", modelId: "openai/gpt-oss-20b" }
 ];
 const CUSTOM_MODELS_KEY = "tuktuki_ai_custom_models";
 const MODEL_KEY = "tuktuki_ai_model";
@@ -756,7 +759,8 @@ function appendMessageToDOM(role, content, options = {}) {
       const providerLabel = document.createElement("span");
       providerLabel.className = "msg-provider";
       providerLabel.textContent =
-        options.provider === "openrouter" ? " · via NVIDIA"
+        options.provider === "groq" ? " · via Groq"
+        : options.provider === "openrouter" ? " · via NVIDIA"
         : options.provider === "gemini-fast" ? " · via Flash Lite"
         : options.provider === "gemini-helium" ? " · via Helium"
         : options.provider === "gemini-custom" ? " · via Custom model"

@@ -203,7 +203,7 @@ function validateChatPayload(body) {
   let cleanCustom = null;
   if (
     customModel &&
-    (customModel.provider === "gemini" || customModel.provider === "openrouter") &&
+    (customModel.provider === "gemini" || customModel.provider === "openrouter" || customModel.provider === "groq") &&
     typeof customModel.modelId === "string" &&
     /^[A-Za-z0-9._\/:\-]{3,120}$/.test(customModel.modelId.trim())
   ) {
@@ -476,6 +476,11 @@ async function callOpenRouterAPI(contents, options = {}) {
 
 function buildModelChain(mode, customModel) {
   if (customModel) {
+    if (customModel.provider === "groq") {
+      return [{ provider: "groq", model: customModel.modelId, label: "groq" },
+              { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
+              { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" }];
+    }
     return customModel.provider === "openrouter"
       ? [{ provider: "openrouter", model: customModel.modelId, label: "openrouter" },
          { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
