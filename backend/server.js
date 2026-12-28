@@ -71,10 +71,11 @@ const OPENROUTER_MODEL = (
 // before OpenRouter. Leave GROQ_API_KEY empty to disable.
 const GROQ_API_KEY = (process.env.GROQ_API_KEY || "").trim();
 const GROQ_MODELS = (process.env.GROQ_MODELS ||
-  "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b")
+  "openai/gpt-oss-120b,qwen/qwen3.8-27b")
   .split(",").map((m) => m.trim()).filter(Boolean);
 const groqSteps = () => GROQ_MODELS.map((model) => ({
-  provider: "groq", model, label: "groq"
+  provider: "groq", model,
+  label: model.includes("qwen") ? "groq-qwen" : "groq-120b"
 }));
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || "*")
   .split(",")
@@ -480,22 +481,23 @@ function buildModelChain(mode, customModel) {
   // Manual selection: only the chosen model answers (tried twice for
   // busy moments). No silent fallback to another model.
   if (customModel) {
-    const label = customModel.provider === "groq" ? "groq"
+    const label = customModel.provider === "groq"
+      ? (customModel.modelId.includes("qwen") ? "groq-qwen" : "groq-120b")
       : customModel.provider === "openrouter" ? "openrouter" : "gemini-custom";
     const step = { provider: customModel.provider, model: customModel.modelId, label };
-    return [step, step];
+    return [step, step, step];
   }
   if (mode === "nvidia") {
     const step = { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" };
-    return [step, step];
+    return [step, step, step];
   }
   if (mode === "helium") {
     const step = { provider: "gemini", model: HELIUM_MODEL, label: "gemini-helium" };
-    return [step, step];
+    return [step, step, step];
   }
   if (mode === "fast") {
     const step = { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" };
-    return [step, step];
+    return [step, step, step];
   }
   if (mode === "smart") {
     // Auto hard questions: every top model in turn until one answers.
@@ -503,7 +505,6 @@ function buildModelChain(mode, customModel) {
             ...groqSteps(),
             { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" },
             { provider: "openrouter", model: "z-ai/glm-5.3:free", label: "openrouter" },
-            { provider: "openrouter", model: "recursive/flint-v1.1:free", label: "openrouter" },
             { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" }];
   }
   // Auto everyday chat: Gemini first, then fast Groq models (each with
@@ -511,7 +512,7 @@ function buildModelChain(mode, customModel) {
   return [{ provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
           ...groqSteps(),
           { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" },
-          { provider: "openrouter", model: "particle-ai/particle-1:free", label: "openrouter" }];
+          { provider: "openrouter", model: "z-ai/glm-5.3:free", label: "openrouter" }];
 }
 
 

@@ -63,12 +63,9 @@ const BUILTIN_MODELS = [
   { id: "auto", name: "Auto", desc: "Fast for chat, smart for hard questions", mode: "auto" },
   { id: "fast", name: "Flash Lite", desc: "Google Gemini · 500/day free", mode: "fast" },
   { id: "helium", name: "Helium", desc: "Google Gemini · smartest, slower · 20/day free", mode: "helium" },
-  { id: "hydrogen", name: "Hydrogen", desc: "Google Gemini · powerful, slower · 20/day free", custom: true, provider: "gemini", modelId: "gemini-4-hydrogen" },
-  { id: "gemma-google-31b", name: "Gemma 4 31B (Google)", desc: "Google direct · 14.4K/day free", custom: true, provider: "gemini", modelId: "gemma-4-31b-it" },
   { id: "groq-120b", name: "GPT-OSS 120B", desc: "Very fast via Groq · 100/day free", custom: true, provider: "groq", modelId: "openai/gpt-oss-120b" },
   { id: "groq-qwen", name: "Qwen3.8 27B", desc: "Fast via Groq · 100/day free", custom: true, provider: "groq", modelId: "qwen/qwen3.8-27b" },
-  { id: "nvidia", name: "NVIDIA Nemotron", desc: "NVIDIA via OpenRouter · 50/day free shared", mode: "nvidia" },
-  { id: "glm", name: "GLM 5.3", desc: "Zhipu via OpenRouter · 50/day free shared", custom: true, provider: "openrouter", modelId: "z-ai/glm-5.3:free" }
+  { id: "nvidia", name: "NVIDIA Nemotron", desc: "NVIDIA via OpenRouter · 50/day free shared", mode: "nvidia" }
 ];
 const CUSTOM_MODELS_KEY = "tuktuki_ai_custom_models";
 const MODEL_KEY = "tuktuki_ai_model";
@@ -757,7 +754,9 @@ function appendMessageToDOM(role, content, options = {}) {
       const providerLabel = document.createElement("span");
       providerLabel.className = "msg-provider";
       providerLabel.textContent =
-        options.provider === "groq" ? " · via Groq"
+        options.provider === "groq-120b" ? " · via GPT-OSS 120B"
+        : options.provider === "groq-qwen" ? " · via Qwen3.8 27B"
+        : options.provider === "groq" ? " · via Groq"
         : options.provider === "openrouter" ? " · via NVIDIA"
         : options.provider === "gemini-fast" ? " · via Flash Lite"
         : options.provider === "gemini-helium" ? " · via Helium"
