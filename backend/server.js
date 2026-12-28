@@ -512,6 +512,15 @@ function buildModelChain(mode, customModel) {
           { provider: "openrouter", model: "particle-ai/particle-1:free", label: "openrouter" }];
 }
 
+
+const LIMIT_MESSAGE =
+  "This model has reached its free usage limit. Please select another model, or try again tomorrow.";
+function chainError(lastError, mode, customModel) {
+  const manual = Boolean(customModel) || !["auto", "smart"].includes(mode);
+  if (manual) return new UpstreamError(429, LIMIT_MESSAGE);
+  return lastError || new UpstreamError(502, "The AI service could not answer right now. Please try again.");
+}
+
 async function getAIReply(contents, mode = "fast", effort = "fast", customModel = null) {
   const chain = buildModelChain(mode, customModel);
   let lastError;
@@ -534,7 +543,7 @@ async function getAIReply(contents, mode = "fast", effort = "fast", customModel 
       console.warn(`Model step ${step.label} failed, trying next:`, error.publicMessage || error.message);
     }
   }
-  throw lastError;
+  throw chainError(lastError, mode, customModel);
 }
 
 /* ---------------- Streaming (fast first token) ----------------
@@ -715,7 +724,7 @@ async function streamAIReply(contents, send, mode = "fast", effort = "fast", cus
       console.warn(`Stream step ${step.label} failed, trying next:`, error.publicMessage || error.message);
     }
   }
-  throw lastError;
+  throw chainError(lastError, mode, customModel);
 }
 
 /* ---------------- Routes ---------------- */
