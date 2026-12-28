@@ -475,32 +475,25 @@ async function callOpenRouterAPI(contents, options = {}) {
 
 
 function buildModelChain(mode, customModel) {
+  // Manual selection: only the chosen model answers (tried twice for
+  // busy moments). No silent fallback to another model.
   if (customModel) {
-    if (customModel.provider === "groq") {
-      return [{ provider: "groq", model: customModel.modelId, label: "groq" },
-              { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
-              { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" }];
-    }
-    return customModel.provider === "openrouter"
-      ? [{ provider: "openrouter", model: customModel.modelId, label: "openrouter" },
-         { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
-         ...groqSteps()]
-      : [{ provider: "gemini", model: customModel.modelId, label: "gemini-custom" },
-         { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
-         ...groqSteps(),
-         { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" }];
+    const label = customModel.provider === "groq" ? "groq"
+      : customModel.provider === "openrouter" ? "openrouter" : "gemini-custom";
+    const step = { provider: customModel.provider, model: customModel.modelId, label };
+    return [step, step];
   }
   if (mode === "nvidia") {
-    return [{ provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" },
-            { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
-            ...groqSteps()];
+    const step = { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" };
+    return [step, step];
   }
   if (mode === "helium") {
-    // Helium only runs when the user selects it manually.
-    return [{ provider: "gemini", model: HELIUM_MODEL, label: "gemini-helium" },
-            { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
-            ...groqSteps(),
-            { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" }];
+    const step = { provider: "gemini", model: HELIUM_MODEL, label: "gemini-helium" };
+    return [step, step];
+  }
+  if (mode === "fast") {
+    const step = { provider: "gemini", model: FAST_MODEL, label: "gemini-fast" };
+    return [step, step];
   }
   if (mode === "smart") {
     // Auto hard questions: every top model in turn until one answers.
@@ -516,7 +509,6 @@ function buildModelChain(mode, customModel) {
   return [{ provider: "gemini", model: FAST_MODEL, label: "gemini-fast" },
           ...groqSteps(),
           { provider: "openrouter", model: OPENROUTER_MODEL, label: "openrouter" },
-          { provider: "openrouter", model: "google/gemma-4-31b-it:free", label: "openrouter" },
           { provider: "openrouter", model: "particle-ai/particle-1:free", label: "openrouter" }];
 }
 

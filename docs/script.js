@@ -63,7 +63,7 @@ const BUILTIN_MODELS = [
   { id: "auto", name: "Auto", desc: "Fast for chat, smart for hard questions", mode: "auto" },
   { id: "fast", name: "Flash Lite", desc: "Google Gemini · 500/day free", mode: "fast" },
   { id: "helium", name: "Helium", desc: "Google Gemini · smartest, slower · 20/day free", mode: "helium" },
-  { id: "hydrogen", name: "Hydrogen", desc: "Google Gemini · powerful, slower · 20/day free", custom: true, provider: "gemini", modelId: "gemini-4-hydrogen" },
+  { id: "hydrogen", name: "Hydrogen", desc: "Google Gemini · powerful, slower · 20/day free", custom: true, provider: "gemini", modelId: "gemini-hydrogen" },
   { id: "gemma-google-26b", name: "Gemma 4 26B", desc: "Google direct · 14.4K/day free", custom: true, provider: "gemini", modelId: "gemma-4-26b-it" },
   { id: "gemma-google-31b", name: "Gemma 4 31B (Google)", desc: "Google direct · 14.4K/day free", custom: true, provider: "gemini", modelId: "gemma-4-31b-it" },
   { id: "groq-120b", name: "GPT-OSS 120B", desc: "Very fast via Groq · 100/day free", custom: true, provider: "groq", modelId: "openai/gpt-oss-120b" },
