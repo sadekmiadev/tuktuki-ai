@@ -61,13 +61,13 @@ const toastEl = $("toast");
 
 const BUILTIN_MODELS = [
   { id: "auto", name: "Auto", desc: "Fast for chat, smart for hard questions", mode: "auto" },
-  { id: "fast", name: "Flash Lite", desc: "Fastest for quick answers", mode: "fast" },
-  { id: "nvidia", name: "NVIDIA Nemotron", desc: "Strong reasoning via OpenRouter", mode: "nvidia" },
-  { id: "helium", name: "Helium", desc: "Smartest, slower · 20/day free", mode: "helium" },
-  { id: "glm", name: "GLM 5.3", desc: "Free via OpenRouter · smart chat & coding", custom: true, provider: "openrouter", modelId: "z-ai/glm-5.3:free" },
-  { id: "particle", name: "Particle-1", desc: "Free via OpenRouter · reads images", custom: true, provider: "openrouter", modelId: "particle-ai/particle-1:free" },
-  { id: "gemma", name: "Gemma 4 31B", desc: "Free via OpenRouter · good Bangla", custom: true, provider: "openrouter", modelId: "google/gemma-4-31b-it:free" },
-  { id: "flint", name: "Flint 1.1", desc: "Free via OpenRouter · strong coding", custom: true, provider: "openrouter", modelId: "recursive/flint-v1.1:free" },
+  { id: "fast", name: "Flash Lite", desc: "Google Gemini · 500/day free", mode: "fast" },
+  { id: "nvidia", name: "NVIDIA Nemotron", desc: "NVIDIA via OpenRouter · 50/day free shared", mode: "nvidia" },
+  { id: "helium", name: "Helium", desc: "Google Gemini · smartest, slower · 20/day free", mode: "helium" },
+  { id: "glm", name: "GLM 5.3", desc: "Zhipu via OpenRouter · 50/day free shared", custom: true, provider: "openrouter", modelId: "z-ai/glm-5.3:free" },
+  { id: "particle", name: "Particle-1", desc: "Particle via OpenRouter · reads images · 50/day shared", custom: true, provider: "openrouter", modelId: "particle-ai/particle-1:free" },
+  { id: "gemma", name: "Gemma 4 31B", desc: "Google via OpenRouter · good Bangla · 50/day shared", custom: true, provider: "openrouter", modelId: "google/gemma-4-31b-it:free" },
+  { id: "flint", name: "Flint 1.1", desc: "Recursive via OpenRouter · coding · 50/day shared", custom: true, provider: "openrouter", modelId: "recursive/flint-v1.1:free" },
   { id: "groq-120b", name: "GPT-OSS 120B", desc: "Very fast via Groq · 100/day free", custom: true, provider: "groq", modelId: "openai/gpt-oss-120b" },
   { id: "groq-qwen", name: "Qwen3.8 27B", desc: "Fast via Groq · 100/day free", custom: true, provider: "groq", modelId: "qwen/qwen3.8-27b" },
   { id: "groq-20b", name: "GPT-OSS 20B", desc: "Fastest via Groq · 100/day free", custom: true, provider: "groq", modelId: "openai/gpt-oss-20b" }
