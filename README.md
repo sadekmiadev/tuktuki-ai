@@ -4,7 +4,7 @@
 
 A professional AI chatbot web app created by **MD. Sadek Mia** — vanilla
 HTML/CSS/JS frontend, Express.js backend, powered by Google Gemini with
-free OpenRouter models as backup. It answers in English, Bangla and
+free Groq and OpenRouter models as backup. It answers in English, Bangla and
 Banglish, generates and edits images, and knows about its creator,
 Orivion Tech and their projects (see `backend/knowledge.js`).
 
@@ -13,13 +13,16 @@ Orivion Tech and their projects (see `backend/knowledge.js`).
 ### Chat
 - Streaming replies — words appear as they are generated
 - Multi-model picker (Claude-style) with effort levels: **Fast / Medium / Complex**
-- Models: **Auto**, Gemini 3.5 Flash Lite, NVIDIA Nemotron 3.5 Super VL,
-  Gemini Helium, GLM 5.3, Particle-1, Gemma 4 31B, Flint 1.1
+- Models, sorted by provider: **Auto**, Flash Lite, Helium, Hydrogen,
+  Gemma 4 26B/31B (Google direct), GPT-OSS 120B/20B and Qwen3.8 27B
+  (Groq), NVIDIA Nemotron, GLM 5.3, Particle-1, Flint 1.1 (OpenRouter)
+  — each shows its provider and free daily limit in the picker
 - **Auto mode** routes every question to the best model and automatically
   falls back through the others if one is busy or out of quota
-- Provider badge on every reply (e.g. `via Flash Lite`, `via NVIDIA`)
+- Provider badge on every reply (e.g. `via Flash Lite`, `via Groq`, `via NVIDIA`)
+- Automatic retry when the free server is waking up, so messages are not lost
 - Markdown replies with syntax-highlighted code blocks and copy buttons
-- Regenerate, retry on error, stop generation, export chat as Markdown
+- Regenerate, retry on error, stop generation, export chat as **PDF**
 - Bangla voice input (Chrome/Android), `Enter` to send, `Ctrl/⌘ + K` new chat
 
 ### Images
@@ -36,8 +39,9 @@ Orivion Tech and their projects (see `backend/knowledge.js`).
 - Sidebar with chat search, **pin**, **rename** and **delete**
 - Editable profile — your name, subtitle and photo
 - Opens on a fresh New Chat every time; history stays in the list
+- Clean home screen with creator info only
 - Backend status indicator (Online / Waking up / Offline) with automatic
-  warm-up so the first reply is fast
+  warm-up and self-recovery so the first reply is fast
 
 ### Safety
 - API keys stay on the backend only — never in the browser or in git
@@ -99,7 +103,8 @@ Set these in `backend/.env` locally, and in your host's dashboard
 |---|---|---|
 | `GEMINI_API_KEY` | Yes | Google Gemini API key |
 | `GEMINI_MODEL` | No | Default Gemini model (`gemini-3.5-flash-lite`) |
-| `OPENROUTER_API_KEY` | No | Enables free OpenRouter models (NVIDIA, GLM, Gemma, Particle, Flint) |
+| `GROQ_API_KEY` | No | Enables fast free Groq models (GPT-OSS 120B/20B, Qwen3.8 27B) |
+| `OPENROUTER_API_KEY` | No | Enables free OpenRouter models (NVIDIA, GLM, Particle, Flint) |
 | `OPENROUTER_MODEL` | No | Main OpenRouter model (`nvidia/nemotron-3.5-super-vl:free`) |
 | `CLOUDFLARE_ACCOUNT_ID` | No | Cloudflare Workers AI account (free FLUX images) |
 | `CLOUDFLARE_API_TOKEN` | No | Cloudflare Workers AI token |
