@@ -879,6 +879,8 @@ async function checkBackendHealth(attempt = 1) {
       setTimeout(() => checkBackendHealth(2), 15000);
     } else {
       setStatus("offline", "Offline");
+      // Keep quietly checking so the pill recovers by itself.
+      setTimeout(() => checkBackendHealth(1), 20000);
     }
   } finally {
     clearTimeout(timer);
@@ -1072,17 +1074,30 @@ async function requestAssistantReply(chat, imageToSend) {
       .slice(-HISTORY_SENT)
       .map((m) => ({ role: m.role, content: m.content }));
 
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-      body: JSON.stringify({
-        message: lastUser.content,
-        history,
-        ...currentModelPayload(),
-        ...(imageToSend ? { image: { mimeType: imageToSend.mimeType, data: imageToSend.data } } : {})
-      }),
-      signal: controller.signal
+    const requestBody = JSON.stringify({
+      message: lastUser.content,
+      history,
+      ...currentModelPayload(),
+      ...(imageToSend ? { image: { mimeType: imageToSend.mimeType, data: imageToSend.data } } : {})
     });
+    // Auto-retry network failures (sleeping server waking up) so a
+    // message is not lost on the first try.
+    let response;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+          body: requestBody,
+          signal: controller.signal
+        });
+        break;
+      } catch (netErr) {
+        if (attempt >= 3 || controller.signal.aborted) throw netErr;
+        setStatus("checking", "Waking up…");
+        await new Promise((r) => setTimeout(r, attempt * 4000));
+      }
+    }
 
     // Streaming: show reply pieces as they arrive instead of waiting
     // for the whole answer. Falls back to plain JSON if the server
@@ -1205,26 +1220,33 @@ function exportChat() {
   const chat = getActiveChat();
   if (!chat || chat.messages.length === 0) return showToast("Nothing to export yet");
 
-  const text =
-    "# " + chat.title + "\n\n" +
-    chat.messages
-      .map((m) => "**" + (m.role === "user" ? "You" : "Tuktuki AI") + ":**\n\n" + m.content)
-      .join("\n\n---\n\n") +
-    "\n";
+  const esc = (t) => String(t || "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rows = chat.messages.map((m) => {
+    const who = m.role === "user" ? "You" : "Tuktuki AI";
+    const img = m.image ? `<img src="${m.image}" style="max-width:100%;border-radius:12px;margin:8px 0">` : "";
+    return `<div class="msg ${m.role}"><div class="who">${who}</div>${img}<div class="body">${esc(m.content).replace(/\n/g, "<br>")}</div></div>`;
+  }).join("");
 
-  const slug =
-    chat.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) ||
-    "chat";
-  const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `tuktuki-${slug}.md`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  // Revoking immediately can cancel the download in some browsers.
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-  showToast("Chat exported");
+  const win = window.open("", "_blank");
+  if (!win) return showToast("Popup blocked — allow popups to save PDF");
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8">
+    <title>${esc(chat.title)} — Tuktuki AI</title>
+    <style>
+      body{font-family:Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;color:#111}
+      h1{font-size:22px} .sub{color:#666;font-size:13px;margin-bottom:24px}
+      .msg{margin:0 0 18px;padding:12px 16px;border-radius:14px;background:#f4f4f8}
+      .msg.user{background:#e9e6ff} .who{font-weight:700;font-size:13px;margin-bottom:6px}
+      .body{font-size:15px;line-height:1.6;white-space:normal}
+      @media print{body{margin:0}}
+    </style></head><body>
+    <h1>${esc(chat.title)}</h1>
+    <div class="sub">Tuktuki AI · Created by MD. Sadek Mia</div>
+    ${rows}
+    <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+    </body></html>`);
+  win.document.close();
+  showToast("Choose 'Save as PDF' in the print window");
 }
 
 /* ---------------- Voice input ---------------- */

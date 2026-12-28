@@ -948,3 +948,37 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 @media (min-width: 641px) {
   .model-panel { right: 0; bottom: calc(100% + 10px); }
 }
+
+/* Final professional model panel alignment */
+.model-wrap { position: relative; }
+.model-panel {
+  left: 0; right: auto;
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(480px, 62dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.model-row-main { padding: 8px 10px; }
+.effort-row {
+  position: sticky; top: -8px; z-index: 2;
+  background: var(--bg-1);
+  padding: 8px 4px;
+  margin: -8px -4px 4px;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 640px) {
+  .model-panel {
+    position: fixed; left: 12px; right: 12px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    width: auto; max-height: 58dvh;
+  }
+}
+
+/* Keep whole panel above the composer line */
+@media (min-width: 641px) {
+  .model-panel { bottom: calc(100% + 58px); }
+}
+@media (max-width: 640px) {
+  .model-panel { bottom: calc(118px + env(safe-area-inset-bottom)); }
+}
