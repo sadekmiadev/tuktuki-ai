@@ -1398,7 +1398,7 @@ function closeSidebarMobile() {
 function bindEvents() {
   newChatBtn.addEventListener("click", () => createNewChat());
   clearAllBtn.addEventListener("click", clearAllChats);
-  exportBtn.addEventListener("click", exportChat);
+  if (exportBtn) exportBtn.addEventListener("click", exportChat);
   themeToggleBtn.addEventListener("click", toggleTheme);
   searchInput.addEventListener("input", renderHistory);
 
