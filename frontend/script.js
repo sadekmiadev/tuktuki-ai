@@ -1281,9 +1281,7 @@ function exportChat() {
     return `<div class="msg ${m.role}"><div class="who">${who}</div>${img}<div class="body">${esc(m.content).replace(/\n/g, "<br>")}</div></div>`;
   }).join("");
 
-  const win = window.open("", "_blank");
-  if (!win) return showToast("Popup blocked — allow popups to save PDF");
-  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8">
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
     <title>${esc(chat.title)} — Tuktuki AI</title>
     <style>
       body{font-family:Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;color:#111}
@@ -1297,7 +1295,17 @@ function exportChat() {
     <div class="sub">Tuktuki AI · Created by MD. Sadek Mia</div>
     ${rows}
     <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
-    </body></html>`);
+    </body></html>`;
+  if (window.TuktukiAndroid && window.TuktukiAndroid.savePdf) {
+    const text = chat.messages.map((m) =>
+      (m.role === "user" ? "You: " : "Tuktuki AI: ") + m.content).join("\n\n");
+    window.TuktukiAndroid.savePdf(chat.title || "Tuktuki AI Chat", text);
+    showToast("PDF downloading…");
+    return;
+  }
+  const win = window.open("", "_blank");
+  if (!win) return showToast("Popup blocked — allow popups to save PDF");
+  win.document.write(html);
   win.document.close();
   showToast("Choose 'Save as PDF' in the print window");
 }
