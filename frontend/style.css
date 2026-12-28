@@ -1016,3 +1016,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .brand-logo-img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
 .empty-logo-img { width: 84px; height: 84px; border-radius: 22px; object-fit: cover; box-shadow: var(--shadow-md); margin-bottom: 16px; }
 @media (max-width: 640px) { .empty-logo-img { width: 64px; height: 64px; } }
+
+/* Assistant avatar uses the Tuktuki logo */
+.avatar-logo { object-fit: cover; border-radius: 50%; }

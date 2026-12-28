@@ -741,9 +741,10 @@ function appendMessageToDOM(role, content, options = {}) {
   contentWrap.className = "msg-content";
 
   if (role === "assistant") {
-    const avatar = document.createElement("div");
-    avatar.className = "avatar avatar-ai";
-    avatar.textContent = "T";
+    const avatar = document.createElement("img");
+    avatar.className = "avatar avatar-ai avatar-logo";
+    avatar.src = "logo.webp";
+    avatar.alt = "Tuktuki AI";
     avatar.setAttribute("aria-hidden", "true");
     msgEl.appendChild(avatar);
 
