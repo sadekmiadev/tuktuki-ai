@@ -936,3 +936,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   .empty-state h1 { font-size: 24px; }
   .empty-state p { font-size: 14px; }
 }
+
+/* Professional model panel (Claude-style) */
+.model-panel {
+  width: min(360px, calc(100vw - 24px));
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: var(--shadow-lg);
+}
+.model-option { border-radius: 10px; padding: 9px 12px; }
+@media (min-width: 641px) {
+  .model-panel { right: 0; bottom: calc(100% + 10px); }
+}
