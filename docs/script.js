@@ -70,7 +70,9 @@ const BUILTIN_MODELS = [
   { id: "flint", name: "Flint 1.1", desc: "Recursive via OpenRouter · coding · 50/day shared", custom: true, provider: "openrouter", modelId: "recursive/flint-v1.1:free" },
   { id: "groq-120b", name: "GPT-OSS 120B", desc: "Very fast via Groq · 100/day free", custom: true, provider: "groq", modelId: "openai/gpt-oss-120b" },
   { id: "groq-qwen", name: "Qwen3.8 27B", desc: "Fast via Groq · 100/day free", custom: true, provider: "groq", modelId: "qwen/qwen3.8-27b" },
-  { id: "groq-20b", name: "GPT-OSS 20B", desc: "Fastest via Groq · 100/day free", custom: true, provider: "groq", modelId: "openai/gpt-oss-20b" }
+  { id: "groq-20b", name: "GPT-OSS 20B", desc: "Fastest via Groq · 100/day free", custom: true, provider: "groq", modelId: "openai/gpt-oss-20b" },
+  { id: "gemma-google-26b", name: "Gemma 4 26B", desc: "Google direct · 14.4K/day free", custom: true, provider: "gemini", modelId: "gemma-4-26b-it" },
+  { id: "gemma-google-31b", name: "Gemma 4 31B (Google)", desc: "Google direct · 14.4K/day free", custom: true, provider: "gemini", modelId: "gemma-4-31b-it" }
 ];
 const CUSTOM_MODELS_KEY = "tuktuki_ai_custom_models";
 const MODEL_KEY = "tuktuki_ai_model";
