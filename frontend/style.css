@@ -1033,3 +1033,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .sidebar-overlay { transition: none; }
 }
+
+/* Claude mobile-style sidebar motion */
+.sidebar {
+  transition: transform .46s cubic-bezier(.22,1,.36,1), background var(--med);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.sidebar-overlay {
+  transition: opacity .4s cubic-bezier(.22,1,.36,1);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
