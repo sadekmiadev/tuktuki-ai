@@ -518,13 +518,16 @@ function buildModelChain(mode, customModel) {
 
 const LIMIT_MESSAGE =
   "This model has reached its free usage limit. Please select another model, or try again tomorrow.";
-function chainError(lastError, mode, customModel) {
+const FILE_MESSAGE =
+  "This model could not read the attached file. Please select Auto mode, or choose Flash Lite, and try again.";
+function chainError(lastError, mode, customModel, hasFile = false) {
   const manual = Boolean(customModel) || !["auto", "smart"].includes(mode);
+  if (manual && hasFile) return new UpstreamError(400, FILE_MESSAGE);
   if (manual) return new UpstreamError(429, LIMIT_MESSAGE);
   return lastError || new UpstreamError(502, "The AI service could not answer right now. Please try again.");
 }
 
-async function getAIReply(contents, mode = "fast", effort = "fast", customModel = null) {
+async function getAIReply(contents, mode = "fast", effort = "fast", customModel = null, hasFile = false) {
   const chain = buildModelChain(mode, customModel);
   let lastError;
   for (const step of chain) {
@@ -546,7 +549,7 @@ async function getAIReply(contents, mode = "fast", effort = "fast", customModel 
       console.warn(`Model step ${step.label} failed, trying next:`, error.publicMessage || error.message);
     }
   }
-  throw chainError(lastError, mode, customModel);
+  throw chainError(lastError, mode, customModel, hasFile);
 }
 
 /* ---------------- Streaming (fast first token) ----------------
@@ -698,7 +701,7 @@ async function streamOpenRouter(contents, onDelta, model = OPENROUTER_MODEL, pro
 
 // Streams via the routed model chain. If a step fails before any text
 // arrives, the next model in the chain takes over automatically.
-async function streamAIReply(contents, send, mode = "fast", effort = "fast", customModel = null) {
+async function streamAIReply(contents, send, mode = "fast", effort = "fast", customModel = null, hasFile = false) {
   let sentAny = false;
   const onDelta = (provider) => (text) => {
     if (!sentAny) {
@@ -727,7 +730,7 @@ async function streamAIReply(contents, send, mode = "fast", effort = "fast", cus
       console.warn(`Stream step ${step.label} failed, trying next:`, error.publicMessage || error.message);
     }
   }
-  throw chainError(lastError, mode, customModel);
+  throw chainError(lastError, mode, customModel, hasFile);
 }
 
 /* ---------------- Routes ---------------- */
@@ -772,7 +775,7 @@ app.post("/chat", rateLimit, async (req, res) => {
     };
     try {
       const mode = chooseModelMode(validated.model, validated.message);
-      const { provider } = await streamAIReply(contents, send, mode, validated.effort, validated.customModel);
+      const { provider } = await streamAIReply(contents, send, mode, validated.effort, validated.customModel, Boolean(validated.image));
       send("done", { provider });
     } catch (error) {
       const message = error instanceof UpstreamError
@@ -786,7 +789,7 @@ app.post("/chat", rateLimit, async (req, res) => {
 
   try {
     const mode = chooseModelMode(validated.model, validated.message);
-    const { reply, provider } = await getAIReply(contents, mode, validated.effort, validated.customModel);
+    const { reply, provider } = await getAIReply(contents, mode, validated.effort, validated.customModel, Boolean(validated.image));
     return res.json({ reply, provider });
   } catch (error) {
     if (error instanceof UpstreamError) {
