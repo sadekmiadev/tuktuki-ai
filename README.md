@@ -40,7 +40,7 @@ images, and knows about its creator, Orivion Tech and their projects
   (all free tiers, automatic fallback, download button on every image)
 
 ### Interface
-- Tuktuki AI logo (purple–teal spark) in the sidebar, home screen and tab icon
+- Tuktuki AI logo (purple–teal T) in the sidebar, home screen and tab icon
 - Clean home screen with creator info only
 - Dark/light themes (follows your system, remembers your choice, no flash)
 - Fully responsive on mobile, tablet and PC — keyboard-safe composer,
