@@ -11,7 +11,7 @@
 <meta property="og:title" content="Tuktuki AI" />
 <meta property="og:description" content="Friendly AI assistant by MD. Sadek Mia. Ask anything in English, Bangla or Banglish." />
 <meta property="og:url" content="https://sadekmiadev.github.io/tuktuki-ai/" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2300c2a8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%2313141c'/%3E%3Cpath d='M50 14 L59 41 L86 50 L59 59 L50 86 L41 59 L14 50 L41 41 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+<link rel="icon" type="image/webp" href="logo.webp" />
 
 <script>
   /* Apply the saved (or system) theme before first paint — no flash. */
@@ -41,16 +41,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Chat history">
     <div class="sidebar-header">
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" fill="url(#brandGrad)"/>
-            <defs>
-              <linearGradient id="brandGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#7c5cff"/><stop offset="1" stop-color="#00c2a8"/>
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
+        <img class="brand-logo-img" src="logo.webp" alt="Tuktuki AI logo" />
         <span class="brand-name">Tuktuki <span class="brand-ai">AI</span></span>
       </div>
       <button type="button" class="icon-btn close-sidebar-btn" id="closeSidebarBtn" aria-label="Close sidebar">
@@ -113,16 +104,7 @@
     <div class="chat-wrapper" id="chatWrapper">
       <div class="chat-container">
         <section class="empty-state" id="emptyState">
-          <div class="empty-logo" aria-hidden="true">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" fill="url(#emptyGrad)"/>
-              <defs>
-                <linearGradient id="emptyGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#7c5cff"/><stop offset="1" stop-color="#00c2a8"/>
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
+          <img class="empty-logo-img" src="logo.webp" alt="Tuktuki AI logo" />
           <h1>Hi, I'm Tuktuki AI</h1>
           <p>Created by MD. Sadek Mia. Ask me anything in English, Bangla or Banglish.</p>
         </section>
