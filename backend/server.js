@@ -215,7 +215,7 @@ function validateChatPayload(body) {
   let cleanImage = null;
   if (
     image &&
-    ["image/jpeg", "image/png", "image/webp"].includes(image.mimeType) &&
+    ["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(image.mimeType) &&
     typeof image.data === "string" &&
     image.data.length > 100 &&
     image.data.length <= 4_500_000 &&

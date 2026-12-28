@@ -1044,6 +1044,32 @@ function setupImageTools() {
   attachInput.addEventListener("change", () => {
     const file = attachInput.files && attachInput.files[0];
     if (!file) return;
+    // Text/code files: read the text into the message box.
+    if (/\.(txt|md|csv|json|js|py|html|css|php)$/i.test(file.name)) {
+      file.text().then((text) => {
+        promptInput.value = (promptInput.value ? promptInput.value + "\n\n" : "") +
+          "File: " + file.name + "\n```\n" + text.slice(0, 6000) + "\n```";
+        autoResizeTextarea();
+        updateSendButtonState();
+        promptInput.focus();
+        showToast("File added: " + file.name);
+      });
+      attachInput.value = "";
+      return;
+    }
+    // PDF: sent to the AI as a document.
+    if (file.type === "application/pdf") {
+      const pdfReader = new FileReader();
+      pdfReader.onload = () => {
+        pendingImage = { mimeType: "application/pdf", data: String(pdfReader.result).split(",")[1], preview: "" };
+        $("attachThumb").removeAttribute("src");
+        $("attachPreview").hidden = false;
+        showToast("PDF added: " + file.name);
+        promptInput.focus();
+      };
+      pdfReader.readAsDataURL(file);
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
